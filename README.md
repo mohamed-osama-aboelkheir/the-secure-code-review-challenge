@@ -16,23 +16,23 @@
 <td>
 
 ### 🎯 Latest Challenge: #010 — *Ticketee*
-**Status:** 🟢 Live now · Solution will be posted on **Nov 26, 2026**
+**Status:** ✅ Solution posted · Next challenge coming soon
 
 [Start the challenge →](./challenges/010-ticketee/)
 
 </td>
 <td>
 
-### ✅ Latest Solution: #009 — *ProjectHub*
+### ✅ Latest Solution: #010 — *Ticketee*
 
 <details>
 <summary>💡 Reveal the lesson (spoiler)</summary>
 
-A template engine with output encoding on is still an arbitrary-code interpreter the moment *user input* becomes the template **source** — letting any low-privileged member submit a "report template" that the server compiles and runs leads straight to remote code execution. Treat customizable templates as code and render user-provided formats with non-executable substitution or a hardened sandbox (Server-Side Template Injection → RCE, CWE-1336 / CWE-94)
+Checking access to the parent object isn't the same as checking access to the children you return — when a request names a container the user may access *and* a list of child IDs, every child lookup must stay scoped to that container (or be authorized on its own). Otherwise one "optional filter" turns a passing membership check into a read of every other tenant's data (IDOR / Broken Object Level Authorization, CWE-639)
 
 </details>
 
-[Read the solution →](./solutions/009-projecthub/SOLUTION.md)
+[Read the solution →](./solutions/010-ticketee/SOLUTION.md)
 
 </td>
 <td>

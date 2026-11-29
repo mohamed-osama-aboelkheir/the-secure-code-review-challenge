@@ -1,0 +1,18 @@
+sequenceDiagram
+%% @icon API tabler:route
+%% @icon PS tabler:shield-lock
+%% @icon IS tabler:list-check
+    actor Member
+    participant API as IssuesController / Issues page
+    participant PS as ProjectService
+    participant IS as IssueService
+    participant DB@{ "type": "database" } as IssueStore (EF Core)
+    Member->>API: POST /api/projects/{key}/issues — Create an issue
+    API->>PS: Check the caller is a member of the project in the URL
+    IS->>DB: Save it with the next key (APOL-001, APOL-002, ...)
+    Member->>API: GET /api/projects/{key}/issues/{issueKey} — Open one issue
+    IS->>IS: Check the issue belongs to that project
+    API->>API: Turn the Markdown description into safe HTML
+    Member->>API: GET /api/projects/{key}/issues?issueKeys=… — List issues, optionally only the selected ones
+    IS->>DB: Load the project's issues, or the selected issues by key
+    API-->>Member: Show the issues with their descriptions

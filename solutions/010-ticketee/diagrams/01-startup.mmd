@@ -1,0 +1,21 @@
+sequenceDiagram
+%% @icon Compose tabler:brand-docker
+%% @icon App tabler:brand-c-sharp
+%% @icon DI tabler:settings
+%% @icon Pipe tabler:filter
+    actor Dev as Developer
+    participant Compose as docker compose
+    participant App as Program.cs
+    participant DI as builder.Services (DI)
+    participant Pipe as Middleware pipeline
+    participant DB@{ "type": "database" } as PostgreSQL
+    Dev->>Compose: Start the app with Docker Compose
+    Compose->>Compose: Build the image: compile the C# code into one program
+    Compose->>App: Run the program, which starts at the top of Program.cs
+    App->>App: Load settings from appsettings.json and environment variables
+    App->>DI: Register the building blocks: database, stores, services
+    App->>DI: Set up encryption keys, user accounts and login methods
+    App->>DI: Register rate limiting, the API, the web pages and CSRF protection
+    App->>DB: Create the database tables if they are missing
+    App->>Pipe: Line up the checks every request passes through
+    App-->>Dev: Start listening for requests on port 3000

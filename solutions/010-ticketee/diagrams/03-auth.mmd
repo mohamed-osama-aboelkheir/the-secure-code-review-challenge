@@ -1,0 +1,16 @@
+sequenceDiagram
+%% @icon Web tabler:route
+%% @icon Auth tabler:key
+    actor User
+    participant Web as Login page / AuthController
+    participant Auth as AuthService + Identity
+    participant DB@{ "type": "database" } as AspNetUsers
+    User->>Web: POST /api/auth/register — Sign up with email, password and name
+    Web->>Auth: Check the details are valid and the email is free
+    Auth->>DB: Save the account with a hashed password
+    User->>Web: POST /api/auth/login — Log in with email and password
+    Web->>Auth: Look up the account by email
+    Auth->>DB: Check the password, lock the account after 5 failures
+    Web-->>User: Return a session cookie (web) or a token (API)
+    User->>Web: POST /api/auth/logout — Log out
+    Auth->>DB: Change the security stamp, ending every session

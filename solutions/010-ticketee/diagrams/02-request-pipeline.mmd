@@ -1,0 +1,18 @@
+sequenceDiagram
+%% @icon Pipe tabler:filter
+%% @icon Authn tabler:key
+%% @icon Authz tabler:shield-lock
+%% @icon Endpoint tabler:route
+    participant Client as Browser / API client
+    participant Pipe as Middleware
+    participant Authn as Authentication
+    participant Authz as Authorization
+    participant Endpoint as Controller / Razor Page
+    Client->>Pipe: Send a request
+    Pipe->>Pipe: Catch errors, add security headers, serve static files
+    Pipe->>Pipe: Find the page or API action for the URL, throttle logins
+    Pipe->>Authn: Work out who the caller is from the cookie or token
+    Authn->>Authn: Reject API tokens from sessions that were logged out
+    Authn->>Authz: Refuse the request if it needs a login and has none
+    Authz->>Endpoint: Run the API action or page
+    Endpoint-->>Client: Send the response

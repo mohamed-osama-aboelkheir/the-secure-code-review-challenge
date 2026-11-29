@@ -1,0 +1,17 @@
+sequenceDiagram
+%% @icon API tabler:route
+%% @icon PS tabler:settings
+    actor Lead as Project lead
+    actor Mate as Teammate
+    participant API as ProjectsController
+    participant PS as ProjectService
+    participant DB@{ "type": "database" } as projects / invitations
+    Lead->>API: POST /api/projects — Create a project
+    API->>PS: Make a short key from the name (Apollo Mission becomes APOL)
+    PS->>DB: Save the project with the creator as lead and member
+    Lead->>API: POST /api/projects/{key}/invitations — Invite a teammate by email
+    PS->>PS: Check the caller is the project lead
+    PS->>DB: Save the invitation with a random code
+    Mate->>API: POST /api/projects/invitations/accept — Join with the invitation code
+    PS->>PS: Check the code is unused and was sent to this email
+    PS->>DB: Use up the code and add the member
