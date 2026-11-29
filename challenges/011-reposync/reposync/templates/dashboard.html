@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import repo_card, pull_icon, empty, visibility_badge %}
+{% block title %}Dashboard{% endblock %}
+{% block header %}
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <div class="page-pretitle">Dashboard</div>
+        <h2 class="page-title">Welcome back, {{ current_user.full_name or current_user.username }}</h2>
+      </div>
+      <div class="col-auto"><a href="{{ url_for('main.new_repo') }}" class="btn btn-primary">{{ icon('plus') }} New repository</a></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="row row-cards">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Your repositories</h3><span class="badge ms-auto">{{ repos|length }}</span></div>
+      {% if repos %}
+      <div class="list-group list-group-flush">
+        {% for repo in repos %}
+        <a class="list-group-item list-group-item-action d-flex align-items-center" href="{{ url_for('repo.code', owner=repo.owner_username, name=repo.name) }}">
+          {{ icon('lock' if repo.visibility == 'private' else 'book', 'text-secondary me-2') }}
+          <span class="text-truncate"><span class="text-secondary">{{ repo.owner_username }}/</span>{{ repo.name }}</span>
+          {% if role_in(repo) != 'admin' %}<span class="badge bg-azure-lt ms-auto">{{ role_in(repo) }}</span>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card-body">
+        {% call empty('No repositories yet', 'Create one, or ask a teammate to add you as a collaborator.', 'book') %}
+        <a class="btn btn-primary" href="{{ url_for('main.new_repo') }}">Create repository</a>
+        {% endcall %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">Recent pull request activity</h3></div>
+      {% if recent %}
+      <div class="list-group list-group-flush">
+        {% for pull in recent %}{% set repo = repo_by_id[pull.repo_id] %}
+        <a class="list-group-item list-group-item-action" href="{{ url_for('pulls.show', owner=repo.owner_username, name=repo.name, number=pull.number) }}">
+          <div class="d-flex align-items-start gap-2">
+            {{ pull_icon(pull) }}
+            <div class="flex-fill text-truncate">
+              <div class="fw-medium text-truncate">{{ pull.title }}</div>
+              <div class="small text-secondary">{{ repo.owner_username }}/{{ repo.name }} #{{ pull.number }} · opened by {{ authors[pull.author_id].username if pull.author_id in authors else 'ghost' }} · updated {{ pull.updated_at|ago }}</div>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card-body text-secondary">No pull requests in your repositories yet.</div>
+      {% endif %}
+    </div>
+    <div class="card rs-tip">
+      <div class="card-body d-flex gap-3 align-items-center">
+        <span class="avatar bg-primary-lt">{{ icon('git-compare') }}</span>
+        <div>
+          <div class="fw-bold">Propose a change</div>
+          <div class="text-secondary small">Edit any file in the browser and choose <em>“Create a new branch”</em> to start a pull request.</div>
+        </div>
+        <a class="btn btn-outline-primary ms-auto" href="{{ url_for('main.explore') }}">Explore</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

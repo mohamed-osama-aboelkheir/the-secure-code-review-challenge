@@ -1,0 +1,64 @@
+{% macro icon(name, cls='') -%}
+<span class="rs-icon {{ cls }}">{% include 'icons/' ~ name ~ '.svg' %}</span>
+{%- endmacro %}
+
+{% macro avatar(user, size='sm') -%}
+{%- set uname = user.username if user else 'ghost' -%}
+<span class="avatar avatar-{{ size }} rounded-circle bg-{{ uname|avatar_color }}-lt" title="{{ uname }}">{{ uname[:2]|upper }}</span>
+{%- endmacro %}
+
+{% macro visibility_badge(repo) -%}
+{% if repo.visibility == 'private' %}
+<span class="badge bg-yellow-lt">{{ icon('lock') }} Private</span>
+{% else %}
+<span class="badge bg-green-lt">{{ icon('world') }} Public</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro pull_state(pull) -%}
+{% if pull.state == 'open' %}
+<span class="badge bg-green text-green-fg rs-state">{{ icon('git-pull-request') }} Open</span>
+{% elif pull.state == 'merged' %}
+<span class="badge bg-purple text-purple-fg rs-state">{{ icon('git-merge') }} Merged</span>
+{% else %}
+<span class="badge bg-red text-red-fg rs-state">{{ icon('git-pull-request-closed') }} Closed</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro pull_icon(pull) -%}
+{% if pull.state == 'open' %}{{ icon('git-pull-request', 'text-green') }}
+{% elif pull.state == 'merged' %}{{ icon('git-merge', 'text-purple') }}
+{% else %}{{ icon('git-pull-request-closed', 'text-red') }}{% endif %}
+{%- endmacro %}
+
+{% macro repo_card(repo) -%}
+<div class="card card-sm card-link-pop h-100">
+  <div class="card-body">
+    <div class="d-flex align-items-center mb-2">
+      {{ icon('book', 'text-secondary me-2') }}
+      <a class="fw-bold text-truncate" href="{{ url_for('repo.code', owner=repo.owner_username, name=repo.name) }}">
+        <span class="text-secondary fw-normal">{{ repo.owner_username }} /</span> {{ repo.name }}
+      </a>
+      <span class="ms-auto">{{ visibility_badge(repo) }}</span>
+    </div>
+    <div class="text-secondary small rs-clamp">{{ repo.description or 'No description provided.' }}</div>
+    <div class="d-flex gap-3 mt-3 small text-secondary">
+      <span>{{ icon('star') }} {{ repo.stars|length }}</span>
+      <span>{{ icon('clock') }} Updated {{ repo.updated_at|ago }}</span>
+    </div>
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro empty(title, text, icon_name='info-circle') -%}
+<div class="empty py-5">
+  <div class="empty-icon">{{ icon(icon_name) }}</div>
+  <p class="empty-title">{{ title }}</p>
+  <p class="empty-subtitle text-secondary">{{ text }}</p>
+  {{ caller() if caller else '' }}
+</div>
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}

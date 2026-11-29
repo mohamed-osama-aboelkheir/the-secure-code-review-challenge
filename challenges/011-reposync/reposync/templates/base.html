@@ -1,0 +1,101 @@
+{% from '_macros.html' import icon, avatar, csrf %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RepoSync{% endblock %} · RepoSync</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tabler/tabler.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pygments.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body>
+<div class="page">
+  <header class="navbar navbar-expand-md d-print-none rs-navbar">
+    <div class="container-xl">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <a href="{{ url_for('main.home') }}" class="navbar-brand navbar-brand-autodark me-3 rs-brand">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" width="32" height="32" alt="">
+        <span>Repo<strong>Sync</strong></span>
+      </a>
+      <div class="navbar-nav flex-row order-md-last align-items-center gap-2">
+        <button type="button" class="btn btn-ghost-secondary btn-icon rs-theme-toggle" data-rs-theme-toggle aria-label="Toggle dark mode">
+          {{ icon('moon', 'rs-when-light') }}{{ icon('sun', 'rs-when-dark') }}
+        </button>
+        {% if current_user %}
+        <a href="{{ url_for('main.new_repo') }}" class="btn btn-primary d-none d-sm-inline-flex">{{ icon('plus') }} New</a>
+        <div class="nav-item dropdown">
+          <a href="#" class="nav-link d-flex lh-1 p-0 px-2" data-bs-toggle="dropdown" aria-label="Open user menu">
+            {{ avatar(current_user) }}
+            <div class="d-none d-xl-block ps-2">
+              <div>{{ current_user.username }}</div>
+              <div class="mt-1 small text-secondary">{{ current_user.full_name or 'Developer' }}</div>
+            </div>
+          </a>
+          <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+            <a href="{{ url_for('main.profile', username=current_user.username) }}" class="dropdown-item">{{ icon('user', 'dropdown-item-icon') }} Your profile</a>
+            <a href="{{ url_for('main.profile', username=current_user.username, tab='stars') }}" class="dropdown-item">{{ icon('star', 'dropdown-item-icon') }} Your stars</a>
+            <a href="{{ url_for('main.my_pulls') }}" class="dropdown-item">{{ icon('git-pull-request', 'dropdown-item-icon') }} Your pull requests</a>
+            <div class="dropdown-divider"></div>
+            <a href="{{ url_for('settings.profile') }}" class="dropdown-item">{{ icon('settings', 'dropdown-item-icon') }} Settings</a>
+            <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}
+              <button class="dropdown-item" type="submit">{{ icon('logout', 'dropdown-item-icon') }} Sign out</button>
+            </form>
+          </div>
+        </div>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost-primary">Sign in</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Sign up</a>
+        {% endif %}
+      </div>
+      <div class="collapse navbar-collapse" id="navbar-menu">
+        <ul class="navbar-nav">
+          {% set ep = request.endpoint or '' %}
+          {% if current_user %}
+          <li class="nav-item {{ 'active' if ep == 'main.home' }}"><a class="nav-link" href="{{ url_for('main.home') }}"><span class="nav-link-icon">{{ icon('layout-dashboard') }}</span><span class="nav-link-title">Dashboard</span></a></li>
+          <li class="nav-item {{ 'active' if ep == 'main.my_pulls' }}"><a class="nav-link" href="{{ url_for('main.my_pulls') }}"><span class="nav-link-icon">{{ icon('git-pull-request') }}</span><span class="nav-link-title">Pull requests</span></a></li>
+          {% endif %}
+          <li class="nav-item {{ 'active' if ep == 'main.explore' }}"><a class="nav-link" href="{{ url_for('main.explore') }}"><span class="nav-link-icon">{{ icon('compass') }}</span><span class="nav-link-title">Explore</span></a></li>
+        </ul>
+        <form class="ms-md-3 my-2 my-md-0 rs-search" action="{{ url_for('main.explore') }}" method="get" role="search">
+          <div class="input-icon">
+            <span class="input-icon-addon">{{ icon('search') }}</span>
+            <input type="search" name="q" class="form-control" placeholder="Search public repositories" aria-label="Search public repositories" value="{{ q if q is defined else '' }}">
+          </div>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    {% block header %}{% endblock %}
+    <div class="page-body">
+      <div class="container-xl">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category if category in ('success','danger','warning','info') else 'info' }} alert-dismissible" role="alert">
+          <div class="alert-icon">{{ icon({'success':'circle-check','danger':'alert-triangle','warning':'alert-triangle'}.get(category, 'info-circle')) }}</div>
+          <div>{{ message }}</div>
+          <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+        {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+    <footer class="footer footer-transparent d-print-none">
+      <div class="container-xl d-flex flex-wrap justify-content-between text-secondary small gap-2">
+        <span><img src="{{ url_for('static', filename='img/logo.svg') }}" width="16" height="16" alt="" class="me-1 align-text-bottom"> RepoSync — self-hosted Git, minus the bloat.</span>
+        <span><a class="link-secondary" href="{{ url_for('main.explore') }}">Explore</a></span>
+      </div>
+    </footer>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='vendor/tabler/tabler.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

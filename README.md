@@ -15,10 +15,10 @@
 <tr>
 <td>
 
-### 🎯 Latest Challenge: #010 — *Ticketee*
-**Status:** ✅ Solution posted · Next challenge coming soon
+### 🎯 Latest Challenge: #011 — *RepoSync*
+**Status:** 🟢 Live now · Solution will be posted on **Dec 10, 2026**
 
-[Start the challenge →](./challenges/010-ticketee/)
+[Start the challenge →](./challenges/011-reposync/)
 
 </td>
 <td>

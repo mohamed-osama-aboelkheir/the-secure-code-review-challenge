@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import repo_card, empty %}
+{% block title %}Explore{% endblock %}
+{% block header %}
+<div class="page-header d-print-none"><div class="container-xl">
+  <div class="page-pretitle">Discover</div>
+  <h2 class="page-title">Explore public repositories</h2>
+</div></div>
+{% endblock %}
+{% block content %}
+<form class="mb-4" method="get">
+  <div class="input-group">
+    <span class="input-group-text">{{ icon('search') }}</span>
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Repository name starts with…">
+    <button class="btn btn-primary">Search</button>
+  </div>
+</form>
+{% if repos %}
+<div class="row row-cards">
+  {% for repo in repos %}<div class="col-md-6 col-lg-4">{{ repo_card(repo) }}</div>{% endfor %}
+</div>
+{% else %}
+{{ empty('Nothing found', 'No public repositories match your search.' if q else 'There are no public repositories yet.', 'compass') }}
+{% endif %}
+{% endblock %}

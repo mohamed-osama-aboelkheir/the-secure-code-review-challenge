@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import repo_card, avatar, empty %}
+{% block title %}{{ profile.username }}{% endblock %}
+{% block content %}
+<div class="row row-cards">
+  <div class="col-lg-3">
+    <div class="card">
+      <div class="card-body text-center">
+        <div class="mb-3">{{ avatar(profile, 'xl') }}</div>
+        <h2 class="m-0">{{ profile.full_name or profile.username }}</h2>
+        <div class="text-secondary">{{ profile.username }}</div>
+        {% if profile.bio %}<p class="mt-3 mb-0">{{ profile.bio }}</p>{% endif %}
+      </div>
+      <div class="card-footer small text-secondary">{{ icon('clock') }} Joined {{ profile.created_at|ago }}</div>
+      {% if current_user and current_user.id == profile.id %}
+      <div class="card-footer"><a class="btn w-100" href="{{ url_for('settings.profile') }}">{{ icon('pencil') }} Edit profile</a></div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-9">
+    <ul class="nav nav-tabs mb-3">
+      <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'repositories' }}" href="{{ url_for('main.profile', username=profile.username) }}">{{ icon('book') }}&nbsp;Repositories <span class="badge ms-2">{{ owned_count }}</span></a></li>
+      <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'stars' }}" href="{{ url_for('main.profile', username=profile.username, tab='stars') }}">{{ icon('star') }}&nbsp;Stars</a></li>
+    </ul>
+    {% if repos %}
+    <div class="row row-cards">{% for repo in repos %}<div class="col-md-6">{{ repo_card(repo) }}</div>{% endfor %}</div>
+    {% else %}
+    {{ empty('Nothing here yet', 'No repositories to show.', 'book') }}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

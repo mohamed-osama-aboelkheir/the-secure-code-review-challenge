@@ -1,0 +1,9 @@
+{# expects: latest (a commit), repo #}
+{% if latest %}
+<div class="d-flex align-items-center gap-2 text-truncate">
+  {{ avatar({'username': latest.author_name}) }}
+  <span class="fw-medium">{{ latest.author_name }}</span>
+  <a class="text-reset text-truncate" href="{{ url_for('repo.commit', owner=repo.owner_username, name=repo.name, sha=latest.sha) }}">{{ latest.subject }}</a>
+  <span class="ms-auto text-secondary small text-nowrap"><a class="text-secondary font-monospace" href="{{ url_for('repo.commit', owner=repo.owner_username, name=repo.name, sha=latest.sha) }}">{{ latest.short }}</a> · {{ latest.date|ago }}</span>
+</div>
+{% endif %}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RepoSync">
+  <defs>
+    <linearGradient id="rs-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d5dfc"/>
+      <stop offset="1" stop-color="#0ea5a4"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#rs-bg)"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" opacity=".5">
+    <path d="M50 26A19 19 0 0 0 17 17"/>
+    <path d="M14 38A19 19 0 0 0 47 47"/>
+    <path d="M17.6 11.4L17 17l5.6.8"/>
+    <path d="M46.4 52.6L47 47l-5.6-.8"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4">
+    <path d="M25 23v18"/>
+    <path d="M25 24c0 6 4 8 12 8"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="25" cy="20" r="4.5"/>
+    <circle cx="25" cy="44" r="4.5"/>
+    <circle cx="40" cy="32" r="4.5"/>
+  </g>
+</svg>

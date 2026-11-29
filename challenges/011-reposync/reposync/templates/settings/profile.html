@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Settings{% endblock %}
+{% block header %}
+<div class="page-header d-print-none"><div class="container-xl">
+  <div class="page-pretitle">Account</div><h2 class="page-title">Settings</h2>
+</div></div>
+{% endblock %}
+{% block content %}
+<div class="row row-cards">
+  <div class="col-lg-6">
+    <form class="card" method="post" action="{{ url_for('settings.profile') }}">
+      {{ csrf() }}
+      <div class="card-header"><h3 class="card-title">{{ icon('user') }} Public profile</h3></div>
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">{{ avatar(current_user, 'lg') }}<div><div class="fw-bold">{{ current_user.username }}</div><div class="text-secondary small">Your avatar is generated from your username.</div></div></div>
+        <div class="mb-3"><label class="form-label" for="full_name">Name</label><input class="form-control" id="full_name" name="full_name" value="{{ current_user.full_name }}" maxlength="64"></div>
+        <div><label class="form-label" for="bio">Bio</label><textarea class="form-control" id="bio" name="bio" rows="3" maxlength="280">{{ current_user.bio }}</textarea></div>
+      </div>
+      <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Update profile</button></div>
+    </form>
+  </div>
+  <div class="col-lg-6">
+    <form class="card" method="post" action="{{ url_for('settings.password') }}">
+      {{ csrf() }}
+      <div class="card-header"><h3 class="card-title">{{ icon('key') }} Change password</h3></div>
+      <div class="card-body">
+        <div class="mb-3"><label class="form-label" for="current">Current password</label><input class="form-control" id="current" type="password" name="current" required></div>
+        <div class="mb-3"><label class="form-label" for="new">New password</label><input class="form-control" id="new" type="password" name="new" minlength="8" required></div>
+        <div><label class="form-label" for="confirm">Confirm new password</label><input class="form-control" id="confirm" type="password" name="confirm" minlength="8" required></div>
+      </div>
+      <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Change password</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Branches · {{ repo.owner_username }}/{{ repo.name }}{% endblock %}
+{% block header %}{% set tab = 'branches' %}{% include 'repo/_header.html' %}{% endblock %}
+{% block content %}
+<div class="row row-cards">
+  <div class="{{ 'col-lg-8' if can_write_repo(repo) else 'col-12' }}">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Branches</h3><span class="badge ms-2">{{ branches|length }}</span></div>
+      <div class="list-group list-group-flush">
+        {% for b in branches %}
+        <div class="list-group-item">
+          <div class="row align-items-center g-2">
+            <div class="col text-truncate">
+              <a class="fw-medium font-monospace" href="{{ url_for('repo.tree', owner=repo.owner_username, name=repo.name, rest=b.name) }}">{{ b.name }}</a>
+              {% if b.name == repo.default_branch %}<span class="badge bg-blue-lt ms-2">default</span>{% endif %}
+              <div class="small text-secondary text-truncate">{{ b.subject }} · updated {{ b.date|ago }}</div>
+            </div>
+            {% if b.name != repo.default_branch %}
+            <div class="col-auto small text-secondary text-nowrap" title="Commits ahead / behind {{ repo.default_branch }}">
+              <span class="text-green">{{ b.ahead }} ahead</span> · <span>{{ b.behind }} behind</span>
+            </div>
+            <div class="col-auto btn-list">
+              <a class="btn btn-sm" href="{{ url_for('pulls.compare', owner=repo.owner_username, name=repo.name, base=repo.default_branch, head=b.name) }}">{{ icon('git-pull-request') }} New pull request</a>
+              {% if can_write_repo(repo) %}
+              <form method="post" action="{{ url_for('repo.delete_branch', owner=repo.owner_username, name=repo.name) }}" data-confirm="Delete branch {{ b.name }}?">
+                {{ csrf() }}<input type="hidden" name="name" value="{{ b.name }}">
+                <button class="btn btn-sm btn-ghost-danger btn-icon" type="submit" title="Delete branch">{{ icon('trash') }}</button>
+              </form>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% if can_write_repo(repo) %}
+  <div class="col-lg-4">
+    <form class="card" method="post" action="{{ url_for('repo.branches', owner=repo.owner_username, name=repo.name) }}">
+      {{ csrf() }}
+      <div class="card-header"><h3 class="card-title">{{ icon('git-branch') }} Create a branch</h3></div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label" for="bname">Branch name</label>
+          <input class="form-control font-monospace" id="bname" name="name" placeholder="feature/my-change" required>
+        </div>
+        <div>
+          <label class="form-label" for="bfrom">Branch from</label>
+          <select class="form-select" id="bfrom" name="from">
+            {% for b in branches %}<option {{ 'selected' if b.name == repo.default_branch }}>{{ b.name }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Create branch</button></div>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

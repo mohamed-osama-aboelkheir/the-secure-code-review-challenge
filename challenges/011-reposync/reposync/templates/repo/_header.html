@@ -1,0 +1,38 @@
+{% set owner_name = repo.owner_username %}
+{% set tab = tab|default('code') %}
+<div class="page-header d-print-none rs-repo-header">
+  <div class="container-xl">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="avatar avatar-sm bg-primary-lt">{{ icon('book') }}</span>
+      <h2 class="page-title m-0 rs-repo-title">
+        <a href="{{ url_for('main.profile', username=owner_name) }}" class="text-reset fw-normal">{{ owner_name }}</a>
+        <span class="text-secondary mx-1">/</span>
+        <a href="{{ url_for('repo.code', owner=owner_name, name=repo.name) }}" class="text-reset">{{ repo.name }}</a>
+      </h2>
+      {% if repo.visibility == 'private' %}<span class="badge bg-yellow-lt">{{ icon('lock') }} Private</span>{% else %}<span class="badge bg-green-lt">{{ icon('world') }} Public</span>{% endif %}
+      <div class="ms-auto d-flex gap-2">
+        {% if current_user %}
+        <form method="post" action="{{ url_for('repo.star', owner=owner_name, name=repo.name) }}">{{ csrf() }}
+          {% set starred = current_user.id in repo.stars %}
+          <div class="btn-group">
+            <button class="btn btn-sm {{ 'btn-yellow' if starred else '' }}" type="submit">{{ icon('star-filled' if starred else 'star') }} {{ 'Starred' if starred else 'Star' }}</button>
+            <span class="btn btn-sm disabled rs-count">{{ repo.stars|length }}</span>
+          </div>
+        </form>
+        {% else %}
+        <span class="btn btn-sm disabled">{{ icon('star') }} {{ repo.stars|length }}</span>
+        {% endif %}
+      </div>
+    </div>
+    {% if repo.description %}<div class="text-secondary mt-2">{{ repo.description }}</div>{% endif %}
+    <ul class="nav nav-tabs rs-repo-tabs mt-3">
+      <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'code' }}" href="{{ url_for('repo.code', owner=owner_name, name=repo.name) }}">{{ icon('code') }}&nbsp;Code</a></li>
+      <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'pulls' }}" href="{{ url_for('pulls.index', owner=owner_name, name=repo.name) }}">{{ icon('git-pull-request') }}&nbsp;Pull requests{% if g.open_pulls %}<span class="badge bg-primary-lt ms-2">{{ g.open_pulls }}</span>{% endif %}</a></li>
+      <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'commits' }}" href="{{ url_for('repo.commits', owner=owner_name, name=repo.name) }}">{{ icon('history') }}&nbsp;Commits</a></li>
+      <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'branches' }}" href="{{ url_for('repo.branches', owner=owner_name, name=repo.name) }}">{{ icon('git-branch') }}&nbsp;Branches</a></li>
+      {% if is_admin_repo(repo) %}
+      <li class="nav-item ms-auto"><a class="nav-link {{ 'active' if tab == 'settings' }}" href="{{ url_for('settings.repo_general', owner=owner_name, name=repo.name) }}">{{ icon('settings') }}&nbsp;Settings</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</div>

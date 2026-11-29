@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'New file' if mode == 'new' else 'Editing ' ~ path }} · {{ repo.owner_username }}/{{ repo.name }}{% endblock %}
+{% block header %}{% set tab = 'code' %}{% include 'repo/_header.html' %}{% endblock %}
+{% block content %}
+<form method="post" class="rs-editor">
+  {{ csrf() }}
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    {% set last_is_file = false %}
+    {% include 'repo/_crumbs.html' %}
+    <span class="text-secondary">/</span>
+    <input class="form-control font-monospace rs-filename" name="filename" placeholder="Name your file…"
+           value="{{ form.get('filename', filename if mode == 'edit' else '') }}" required {{ 'autofocus' if mode == 'new' }}>
+    <span class="text-secondary small">in <span class="badge bg-blue-lt font-monospace">{{ ref }}</span></span>
+    <a class="btn ms-auto" href="{{ url_for('repo.blob', owner=repo.owner_username, name=repo.name, rest=ref ~ '/' ~ path) if mode == 'edit' else url_for('repo.tree', owner=repo.owner_username, name=repo.name, rest=ref ~ ('/' ~ directory if directory else '')) }}">Cancel</a>
+  </div>
+  <div class="card mb-3">
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs">
+        <li class="nav-item"><span class="nav-link active">{{ icon('pencil') }}&nbsp;{{ 'Edit file' if mode == 'edit' else 'New file' }}</span></li>
+      </ul>
+    </div>
+    <textarea class="form-control rs-textarea font-monospace" name="content" rows="22" spellcheck="false" data-rs-tab-indent>{{ form.get('content', content if mode == 'edit' else '') }}</textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">{{ icon('git-commit') }} Commit changes</h3></div>
+    <div class="card-body">
+      <div class="mb-3">
+        <input class="form-control" name="message" placeholder="{{ ('Update ' ~ path) if mode == 'edit' else 'Create new file' }}" value="{{ form.get('message', '') }}" maxlength="200">
+      </div>
+      <div class="mb-3">
+        <textarea class="form-control" name="description" rows="3" placeholder="Add an optional extended description…">{{ form.get('description', '') }}</textarea>
+      </div>
+      {% set choice = form.get('commit_choice', 'direct') %}
+      <label class="form-check">
+        <input class="form-check-input" type="radio" name="commit_choice" value="direct" {{ 'checked' if choice == 'direct' }}>
+        <span class="form-check-label">Commit directly to the <code>{{ ref }}</code> branch.</span>
+      </label>
+      <label class="form-check">
+        <input class="form-check-input" type="radio" name="commit_choice" value="new-branch" {{ 'checked' if choice == 'new-branch' }}>
+        <span class="form-check-label">{{ icon('git-pull-request') }} Create a <strong>new branch</strong> for this commit and start a pull request.</span>
+      </label>
+      <div class="ms-4 mt-2 rs-newbranch">
+        <div class="input-icon">
+          <span class="input-icon-addon">{{ icon('git-branch') }}</span>
+          <input class="form-control font-monospace" name="new_branch" value="{{ form.get('new_branch', (current_user.username ~ '-patch-1')) }}">
+        </div>
+      </div>
+    </div>
+    <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Commit changes</button></div>
+  </div>
+</form>
+{% endblock %}

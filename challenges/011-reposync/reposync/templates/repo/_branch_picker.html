@@ -1,0 +1,17 @@
+{# expects: repo, ref, branches, target ('tree' | 'commits'), path #}
+<div class="dropdown">
+  <button class="btn dropdown-toggle rs-branch-btn" data-bs-toggle="dropdown" type="button">
+    {{ icon('git-branch') }}<span class="text-truncate">{{ ref if ref|length < 30 else ref[:7] }}</span>
+  </button>
+  <div class="dropdown-menu rs-branch-menu">
+    <span class="dropdown-header">Switch branch</span>
+    {% for b in branches %}
+    <a class="dropdown-item {{ 'active' if b == ref }}" href="{{ url_for('repo.' ~ target, owner=repo.owner_username, name=repo.name, rest=b ~ ('/' ~ path if path else '')) }}">
+      {{ icon('check' if b == ref else 'git-branch', 'dropdown-item-icon') }}{{ b }}
+      {% if b == repo.default_branch %}<span class="badge ms-auto">default</span>{% endif %}
+    </a>
+    {% endfor %}
+    <div class="dropdown-divider"></div>
+    <a class="dropdown-item" href="{{ url_for('repo.branches', owner=repo.owner_username, name=repo.name) }}">{{ icon('settings', 'dropdown-item-icon') }}View all branches</a>
+  </div>
+</div>

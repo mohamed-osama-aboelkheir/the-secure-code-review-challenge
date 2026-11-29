@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import pull_state %}
+{% block title %}{{ pull.title }} · Pull request #{{ pull.number }}{% endblock %}
+{% block header %}{% set tab = 'pulls' %}{% include 'repo/_header.html' %}{% endblock %}
+{% block content %}
+{% set author = people.get(pull.author_id) %}
+{% set ncommits = comparison.commits|length if comparison else 0 %}
+<div class="mb-4">
+  <h1 class="h1 mb-2">{{ pull.title }} <span class="text-secondary fw-normal">#{{ pull.number }}</span></h1>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    {{ pull_state(pull) }}
+    <span class="text-secondary">
+      <strong class="text-reset">{{ author.username if author else 'ghost' }}</strong>
+      {% if pull.state == 'merged' %}merged{% else %}wants to merge{% endif %}
+      {{ ncommits }} commit{{ 's' if ncommits != 1 }} into <span class="badge bg-blue-lt font-monospace">{{ pull.base }}</span>
+      from <span class="badge bg-blue-lt font-monospace">{{ pull.head }}</span>
+    </span>
+  </div>
+</div>
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'conversation' }}" href="?tab=conversation">{{ icon('message') }}&nbsp;Conversation <span class="badge ms-2">{{ thread|length }}</span></a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'commits' }}" href="?tab=commits">{{ icon('git-commit') }}&nbsp;Commits <span class="badge ms-2">{{ ncommits }}</span></a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'files' }}" href="?tab=files">{{ icon('file-text') }}&nbsp;Files changed <span class="badge ms-2">{{ comparison.files|length if comparison else 0 }}</span></a></li>
+</ul>
+
+{% if tab == 'files' %}
+  {% if comparison %}{% with files = comparison.files %}{% include 'repo/_diff.html' %}{% endwith %}
+  {% else %}<div class="card card-body text-secondary">The branches of this pull request are no longer available.</div>{% endif %}
+{% elif tab == 'commits' %}
+  <div class="card">
+    <div class="list-group list-group-flush">
+    {% for c in (comparison.commits if comparison else []) %}
+      <div class="list-group-item d-flex gap-2 align-items-center">
+        {{ avatar({'username': c.author_name}) }}
+        <div class="text-truncate"><div class="text-truncate">{{ c.subject }}</div><div class="small text-secondary">{{ c.author_name }} · {{ c.date|ago }}</div></div>
+        <a class="ms-auto btn btn-sm font-monospace" href="{{ url_for('repo.commit', owner=repo.owner_username, name=repo.name, sha=c.sha) }}">{{ c.short }}</a>
+      </div>
+    {% else %}
+      <div class="list-group-item text-secondary">No commits to show.</div>
+    {% endfor %}
+    </div>
+  </div>
+{% else %}
+<div class="row">
+  <div class="col-lg-9">
+    <div class="rs-timeline">
+      <div class="card mb-3 rs-comment">
+        <div class="card-header py-2 gap-2">{{ avatar(author) }}<strong>{{ author.username if author else 'ghost' }}</strong> <span class="text-secondary">opened this {{ pull.created_at|ago }}</span><span class="badge bg-secondary-lt ms-auto">author</span></div>
+        <div class="card-body markdown rs-markdown">{% if pull.body %}{{ pull.body|markdown }}{% else %}<em class="text-secondary">No description provided.</em>{% endif %}</div>
+      </div>
+      {% for c in thread %}{% set who = people.get(c.author_id) %}
+      <div class="card mb-3 rs-comment">
+        <div class="card-header py-2 gap-2">{{ avatar(who) }}<strong>{{ who.username if who else 'ghost' }}</strong> <span class="text-secondary">commented {{ c.created_at|ago }}</span>{% if c.author_id == pull.author_id %}<span class="badge bg-secondary-lt ms-auto">author</span>{% endif %}</div>
+        <div class="card-body markdown rs-markdown">{{ c.body|markdown }}</div>
+      </div>
+      {% endfor %}
+
+      {% if pull.state == 'merged' %}
+      {% set merger = people.get(pull.merged_by) %}
+      <div class="card mb-3 border-purple">
+        <div class="card-body d-flex align-items-center gap-3">
+          <span class="avatar bg-purple text-white">{{ icon('git-merge') }}</span>
+          <div><strong>{{ merger.username if merger else 'ghost' }}</strong> merged commit
+            <a class="font-monospace" href="{{ url_for('repo.commit', owner=repo.owner_username, name=repo.name, sha=pull.merge_commit) }}">{{ pull.merge_commit[:7] }}</a>
+            into <code>{{ pull.base }}</code> {{ pull.merged_at|ago }}</div>
+        </div>
+      </div>
+      {% elif pull.state == 'open' %}
+      <div class="card mb-3 rs-merge-box {{ 'border-green' if status.mergeable else 'border-orange' }}">
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+          {% if not status.head_sha %}
+            <span class="avatar bg-orange-lt">{{ icon('alert-triangle') }}</span>
+            <div><div class="fw-bold">The head branch is missing</div><div class="text-secondary small"><code>{{ pull.head }}</code> no longer exists in this repository.</div></div>
+          {% elif status.ahead == 0 %}
+            <span class="avatar bg-secondary-lt">{{ icon('info-circle') }}</span>
+            <div><div class="fw-bold">Nothing to merge</div><div class="text-secondary small"><code>{{ pull.base }}</code> already contains every commit from <code>{{ pull.head }}</code>.</div></div>
+          {% elif status.mergeable %}
+            <span class="avatar bg-green text-white">{{ icon('check') }}</span>
+            <div><div class="fw-bold">This branch has no conflicts with the base branch</div><div class="text-secondary small">{{ status.ahead }} commit{{ 's' if status.ahead != 1 }} ahead, {{ status.behind }} behind <code>{{ pull.base }}</code>. Merging creates a merge commit.</div></div>
+          {% else %}
+            <span class="avatar bg-orange text-white">{{ icon('alert-triangle') }}</span>
+            <div><div class="fw-bold">This branch has conflicts that must be resolved</div><div class="text-secondary small">Update <code>{{ pull.head }}</code> so it merges cleanly into <code>{{ pull.base }}</code>.</div></div>
+          {% endif %}
+          {% if can_write_repo(repo) and status.head_sha and status.ahead and status.mergeable %}
+          <form class="ms-auto" method="post" action="{{ url_for('pulls.merge', owner=repo.owner_username, name=repo.name, number=pull.number) }}">
+            {{ csrf() }}<button class="btn btn-success" type="submit">{{ icon('git-merge') }} Merge pull request</button>
+          </form>
+          {% elif not can_write_repo(repo) %}
+          <span class="ms-auto small text-secondary">Only collaborators with write access can merge.</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if current_user %}
+      <form id="new-comment" class="card" method="post" action="{{ url_for('pulls.comment', owner=repo.owner_username, name=repo.name, number=pull.number) }}">
+        {{ csrf() }}
+        <div class="card-header py-2 gap-2">{{ avatar(current_user) }}<strong>Add a comment</strong></div>
+        <div class="card-body"><textarea class="form-control" name="body" rows="4" placeholder="Leave a comment. Markdown is supported." required></textarea></div>
+        <div class="card-footer d-flex gap-2 justify-content-end">
+          {% if pull.state != 'merged' and (current_user.id == pull.author_id or can_write_repo(repo)) %}
+          <button class="btn" type="submit" formaction="{{ url_for('pulls.change_state', owner=repo.owner_username, name=repo.name, number=pull.number) }}" name="state" value="{{ 'closed' if pull.state == 'open' else 'open' }}" formnovalidate>
+            {{ icon('git-pull-request-closed' if pull.state == 'open' else 'git-pull-request') }} {{ 'Close pull request' if pull.state == 'open' else 'Reopen pull request' }}
+          </button>
+          {% endif %}
+          <button class="btn btn-primary" type="submit">Comment</button>
+        </div>
+      </form>
+      {% else %}
+      <div class="alert alert-info"><a href="{{ url_for('auth.login', next=request.full_path) }}">Sign in</a> to join the conversation.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div class="card">
+      <div class="card-body">
+        <div class="subheader mb-2">Branches</div>
+        <div class="mb-3 small"><div class="text-secondary">base</div><span class="font-monospace">{{ pull.base }}</span></div>
+        <div class="mb-3 small"><div class="text-secondary">compare</div><span class="font-monospace text-break">{{ pull.head }}</span></div>
+        <div class="subheader mb-2">Participants</div>
+        <div class="avatar-list avatar-list-stacked">{% for p in people.values() %}{{ avatar(p) }}{% endfor %}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

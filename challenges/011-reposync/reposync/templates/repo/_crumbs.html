@@ -1,0 +1,10 @@
+<ol class="breadcrumb breadcrumb-arrows rs-crumbs m-0">
+  <li class="breadcrumb-item"><a href="{{ url_for('repo.tree', owner=repo.owner_username, name=repo.name, rest=ref) }}">{{ repo.name }}</a></li>
+  {% for c in crumbs %}
+  {% if loop.last and last_is_file|default(false) %}
+  <li class="breadcrumb-item active"><span>{{ c.name }}</span></li>
+  {% else %}
+  <li class="breadcrumb-item"><a href="{{ url_for('repo.tree', owner=repo.owner_username, name=repo.name, rest=ref ~ '/' ~ c.path) }}">{{ c.name }}</a></li>
+  {% endif %}
+  {% endfor %}
+</ol>

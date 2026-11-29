@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Compare · {{ repo.owner_username }}/{{ repo.name }}{% endblock %}
+{% block header %}{% set tab = 'pulls' %}{% include 'repo/_header.html' %}{% endblock %}
+{% block content %}
+<h2 class="mb-1">Compare changes</h2>
+<p class="text-secondary">Choose two branches to see what changed and start a new pull request.</p>
+<form class="card card-body mb-4" method="get">
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    {{ icon('git-compare', 'text-secondary') }}
+    <div class="input-group w-auto">
+      <span class="input-group-text">base</span>
+      <select class="form-select font-monospace" name="base" data-rs-autosubmit>
+        {% for b in branches %}<option {{ 'selected' if b == base }}>{{ b }}</option>{% endfor %}
+      </select>
+    </div>
+    {{ icon('arrow-left', 'text-secondary') }}
+    <div class="input-group w-auto">
+      <span class="input-group-text">compare</span>
+      <select class="form-select font-monospace" name="head" data-rs-autosubmit>
+        <option value="" {{ 'selected' if not head }}>choose a branch…</option>
+        {% for b in branches %}<option {{ 'selected' if b == head }}>{{ b }}</option>{% endfor %}
+      </select>
+    </div>
+    <noscript><button class="btn">Compare</button></noscript>
+    {% if comparison %}
+      {% if comparison.mergeable %}
+      <span class="text-green ms-md-3">{{ icon('check') }} <strong>Able to merge.</strong> These branches can be merged automatically.</span>
+      {% else %}
+      <span class="text-orange ms-md-3">{{ icon('alert-triangle') }} <strong>Can’t automatically merge.</strong> You can still open the pull request.</span>
+      {% endif %}
+    {% endif %}
+  </div>
+</form>
+
+{% if comparison %}
+  {% if comparison.commits %}
+  {% if current_user %}
+  <form class="card mb-4" method="post" action="{{ url_for('pulls.create', owner=repo.owner_username, name=repo.name) }}">
+    {{ csrf() }}
+    <input type="hidden" name="base" value="{{ base }}">
+    <input type="hidden" name="head" value="{{ head }}">
+    <div class="card-header"><h3 class="card-title">{{ icon('git-pull-request') }} Open a pull request</h3></div>
+    <div class="card-body">
+      <div class="mb-3"><input class="form-control form-control-lg" name="title" placeholder="Title" value="{{ comparison.commits[-1].subject if comparison.commits|length == 1 else head }}" maxlength="200" required></div>
+      <textarea class="form-control" name="body" rows="6" placeholder="Describe your change. Markdown is supported."></textarea>
+    </div>
+    <div class="card-footer text-end"><button class="btn btn-success" type="submit">Create pull request</button></div>
+  </form>
+  {% else %}
+  <div class="alert alert-info"><a href="{{ url_for('auth.login', next=request.full_path) }}">Sign in</a> to open a pull request.</div>
+  {% endif %}
+
+  <div class="card mb-4">
+    <div class="card-header"><h3 class="card-title">{{ icon('git-commit') }} {{ comparison.commits|length }} commit{{ 's' if comparison.commits|length != 1 }}</h3></div>
+    <div class="list-group list-group-flush">
+      {% for c in comparison.commits %}
+      <div class="list-group-item d-flex gap-2 align-items-center">
+        {{ avatar({'username': c.author_name}) }}
+        <span class="text-truncate">{{ c.subject }}</span>
+        <a class="ms-auto font-monospace small" href="{{ url_for('repo.commit', owner=repo.owner_username, name=repo.name, sha=c.sha) }}">{{ c.short }}</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% with files = comparison.files %}{% include 'repo/_diff.html' %}{% endwith %}
+  {% else %}
+  <div class="card card-body text-center text-secondary py-5">
+    <div class="fw-bold mb-1">There isn’t anything to compare.</div>
+    <code>{{ base }}</code> is up to date with all commits from <code>{{ head }}</code>.
+  </div>
+  {% endif %}
+{% elif head and head == base %}
+  <div class="card card-body text-secondary">Choose two different branches.</div>
+{% endif %}
+{% endblock %}

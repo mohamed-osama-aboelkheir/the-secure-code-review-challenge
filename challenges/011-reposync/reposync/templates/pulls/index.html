@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import pull_icon, empty %}
+{% block title %}Pull requests · {{ repo.owner_username }}/{{ repo.name }}{% endblock %}
+{% block header %}{% set tab = 'pulls' %}{% include 'repo/_header.html' %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <div class="btn-group" role="group">
+    {% for s, label, ic in [('open', 'Open', 'git-pull-request'), ('merged', 'Merged', 'git-merge'), ('closed', 'Closed', 'git-pull-request-closed'), ('all', 'All', 'dots')] %}
+    <a class="btn {{ 'active' if state == s }}" href="{{ url_for('pulls.index', owner=repo.owner_username, name=repo.name, state=s) }}">{{ icon(ic) }}&nbsp;{{ label }}{% if s in counts %}<span class="badge ms-2">{{ counts[s] }}</span>{% endif %}</a>
+    {% endfor %}
+  </div>
+  <a class="btn btn-primary ms-auto" href="{{ url_for('pulls.compare', owner=repo.owner_username, name=repo.name) }}">{{ icon('git-pull-request') }} New pull request</a>
+</div>
+<div class="card">
+  {% if pulls %}
+  <div class="list-group list-group-flush">
+    {% for pull in pulls %}
+    <div class="list-group-item">
+      <div class="d-flex gap-2 align-items-start">
+        {{ pull_icon(pull) }}
+        <div class="flex-fill text-truncate">
+          <a class="fw-medium text-reset" href="{{ url_for('pulls.show', owner=repo.owner_username, name=repo.name, number=pull.number) }}">{{ pull.title }}</a>
+          <div class="small text-secondary">#{{ pull.number }} opened {{ pull.created_at|ago }} by {{ authors[pull.author_id].username if pull.author_id in authors else 'ghost' }} · <span class="font-monospace">{{ pull.head }}</span> → <span class="font-monospace">{{ pull.base }}</span></div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card-body">{{ empty('No pull requests here', 'Pull requests propose merging one branch into another.', 'git-pull-request') }}</div>
+  {% endif %}
+</div>
+{% endblock %}

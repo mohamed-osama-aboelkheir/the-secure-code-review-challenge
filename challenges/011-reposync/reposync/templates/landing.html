@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import repo_card %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="rs-hero card card-lg mb-5">
+  <div class="card-body text-center py-6">
+    <img src="{{ url_for('static', filename='img/logo.svg') }}" width="72" height="72" alt="" class="mb-4">
+    <h1 class="display-6 fw-bold mb-3">Your code, your server, in sync.</h1>
+    <p class="lead text-secondary mx-auto rs-measure">
+      RepoSync is a lightweight self-hosted Git server. Host public and private repositories, browse
+      code and history, edit files in the browser, and review changes through pull requests.
+    </p>
+    <div class="d-flex justify-content-center gap-2 mt-4">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Get started</a>
+      <a href="{{ url_for('main.explore') }}" class="btn btn-outline-secondary btn-lg">{{ icon('compass') }} Explore</a>
+    </div>
+  </div>
+</section>
+<div class="row row-cards mb-5">
+  {% for title, text, ic in [
+    ('Repositories', 'Public for the world or private for your team, with read and write collaborators.', 'book'),
+    ('Branches & history', 'Browse trees, read diffs commit by commit, and branch from anywhere.', 'git-branch'),
+    ('Pull requests', 'Compare branches, discuss changes and merge with a single click.', 'git-pull-request'),
+  ] %}
+  <div class="col-md-4">
+    <div class="card h-100"><div class="card-body">
+      <span class="avatar bg-primary-lt mb-3">{{ icon(ic) }}</span>
+      <h3 class="card-title mb-1">{{ title }}</h3>
+      <p class="text-secondary mb-0">{{ text }}</p>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% if repos %}
+<h2 class="mb-3">Recently updated public repositories</h2>
+<div class="row row-cards">
+  {% for repo in repos %}<div class="col-md-6 col-lg-4">{{ repo_card(repo) }}</div>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

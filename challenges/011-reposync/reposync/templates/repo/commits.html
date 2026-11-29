@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Commits · {{ repo.owner_username }}/{{ repo.name }}{% endblock %}
+{% block header %}{% set tab = 'commits' %}{% include 'repo/_header.html' %}{% endblock %}
+{% block content %}
+{% set target = 'commits' %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  {% include 'repo/_branch_picker.html' %}
+  {% if path %}<span class="text-secondary">History for <code>{{ path }}</code></span>{% endif %}
+</div>
+{% for group in groups %}
+<div class="mb-3">
+  <div class="text-secondary small mb-2">{{ icon('git-commit') }} Commits on {{ group.day }}</div>
+  <div class="card">
+    <div class="list-group list-group-flush">
+      {% for c in group.commits %}
+      <div class="list-group-item">
+        <div class="row align-items-center g-2">
+          <div class="col-auto">{{ avatar({'username': c.author_name}) }}</div>
+          <div class="col text-truncate">
+            <a class="fw-medium text-reset" href="{{ url_for('repo.commit', owner=repo.owner_username, name=repo.name, sha=c.sha) }}">{{ c.subject }}</a>
+            <div class="small text-secondary">{{ c.author_name }} committed {{ c.date|ago }}{% if c.parents|length > 1 %} · <span class="badge bg-purple-lt">merge</span>{% endif %}</div>
+          </div>
+          <div class="col-auto btn-list">
+            <a class="btn btn-sm font-monospace" href="{{ url_for('repo.commit', owner=repo.owner_username, name=repo.name, sha=c.sha) }}">{{ c.short }}</a>
+            <a class="btn btn-sm btn-icon" title="Browse files at this commit" href="{{ url_for('repo.tree', owner=repo.owner_username, name=repo.name, rest=c.sha) }}">{{ icon('code') }}</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card card-body text-secondary">No commits found.</div>
+{% endfor %}
+<div class="d-flex justify-content-center gap-2">
+  {% if page > 1 %}<a class="btn" href="?page={{ page - 1 }}">{{ icon('arrow-left') }} Newer</a>{% endif %}
+  {% if has_next %}<a class="btn" href="?page={{ page + 1 }}">Older {{ icon('arrow-right') }}</a>{% endif %}
+</div>
+{% endblock %}

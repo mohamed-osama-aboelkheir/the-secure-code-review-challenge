@@ -1,0 +1,21 @@
+{% extends 'auth/_layout.html' %}
+{% block title %}Sign in{% endblock %}
+{% block card %}
+<h2 class="h2 text-center mb-4">Sign in to your account</h2>
+<form method="post" action="{{ url_for('auth.login') }}" autocomplete="off">
+  {{ csrf() }}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="mb-3">
+    <label class="form-label" for="username">Username</label>
+    <input class="form-control" id="username" name="username" value="{{ username or '' }}" required autofocus>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="password">Password</label>
+    <input class="form-control" id="password" type="password" name="password" required>
+  </div>
+  <div class="form-footer">
+    <button type="submit" class="btn btn-primary w-100">Sign in</button>
+  </div>
+</form>
+{% endblock %}
+{% block below %}New to RepoSync? <a href="{{ url_for('auth.register') }}">Create an account</a>{% endblock %}

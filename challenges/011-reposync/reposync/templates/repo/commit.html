@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ commit.subject }} · {{ commit.short }}{% endblock %}
+{% block header %}{% set tab = 'commits' %}{% include 'repo/_header.html' %}{% endblock %}
+{% block content %}
+<div class="card mb-4">
+  <div class="card-body">
+    <h2 class="mb-1">{{ commit.subject }}</h2>
+    {% if commit.body %}<pre class="rs-commit-body mt-2">{{ commit.body }}</pre>{% endif %}
+  </div>
+  <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+    {{ avatar({'username': commit.author_name}) }}
+    <span><strong>{{ commit.author_name }}</strong> committed {{ commit.date|ago }} <span class="text-secondary">({{ commit.date|isodate }})</span></span>
+    <span class="ms-auto small text-secondary">
+      {% if commit.parents %}{{ 'Parents' if commit.parents|length > 1 else 'Parent' }}
+        {% for p in commit.parents %}<a class="font-monospace" href="{{ url_for('repo.commit', owner=repo.owner_username, name=repo.name, sha=p) }}">{{ p[:7] }}</a>{{ ' + ' if not loop.last }}{% endfor %} ·
+      {% endif %}
+      commit <span class="font-monospace">{{ commit.sha }}</span>
+    </span>
+    <a class="btn btn-sm" href="{{ url_for('repo.tree', owner=repo.owner_username, name=repo.name, rest=commit.sha) }}">{{ icon('code') }} Browse files</a>
+  </div>
+</div>
+{% with files = commit.files %}{% include 'repo/_diff.html' %}{% endwith %}
+{% endblock %}

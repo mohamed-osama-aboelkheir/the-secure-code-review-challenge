@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Settings · {{ repo.owner_username }}/{{ repo.name }}{% endblock %}
+{% block header %}{% set tab = 'settings' %}{% include 'repo/_header.html' %}{% endblock %}
+{% block content %}
+<div class="row row-cards">
+  <div class="col-md-3">
+    <div class="list-group list-group-transparent">
+      <a class="list-group-item list-group-item-action d-flex align-items-center {{ 'active' if section == 'general' }}" href="{{ url_for('settings.repo_general', owner=repo.owner_username, name=repo.name) }}">{{ icon('settings', 'me-2') }} General</a>
+      <a class="list-group-item list-group-item-action d-flex align-items-center {{ 'active' if section == 'collaborators' }}" href="{{ url_for('settings.collaborators', owner=repo.owner_username, name=repo.name) }}">{{ icon('users', 'me-2') }} Collaborators</a>
+    </div>
+  </div>
+  <div class="col-md-9">
+  {% if section == 'general' %}
+    <form class="card mb-4" method="post">
+      {{ csrf() }}
+      <div class="card-header"><h3 class="card-title">General</h3></div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label" for="name">Repository name</label>
+          <input class="form-control" id="name" name="name" value="{{ repo.name }}" maxlength="64" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="description">Description</label>
+          <input class="form-control" id="description" name="description" value="{{ repo.description }}" maxlength="280">
+        </div>
+        <div>
+          <label class="form-label" for="visibility">Visibility</label>
+          <select class="form-select" id="visibility" name="visibility">
+            <option value="public" {{ 'selected' if repo.visibility == 'public' }}>Public — anyone can see this repository</option>
+            <option value="private" {{ 'selected' if repo.visibility == 'private' }}>Private — only collaborators</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Save changes</button></div>
+    </form>
+    <form class="card border-danger" method="post" action="{{ url_for('settings.repo_delete', owner=repo.owner_username, name=repo.name) }}">
+      {{ csrf() }}
+      <div class="card-header"><h3 class="card-title text-danger">{{ icon('alert-triangle') }} Danger zone</h3></div>
+      <div class="card-body">
+        <p class="mb-2">Deleting a repository removes its code, branches and pull requests. This cannot be undone.</p>
+        <label class="form-label" for="confirm">Type <code>{{ repo.owner_username }}/{{ repo.name }}</code> to confirm</label>
+        <input class="form-control" id="confirm" name="confirm" autocomplete="off">
+      </div>
+      <div class="card-footer text-end"><button class="btn btn-danger" type="submit">{{ icon('trash') }} Delete this repository</button></div>
+    </form>
+  {% else %}
+    <div class="card mb-4">
+      <div class="card-header"><h3 class="card-title">Collaborators</h3><span class="badge ms-2">{{ repo.members|length }}</span></div>
+      <div class="list-group list-group-flush">
+        {% for m in repo.members %}{% set person = people.get(m.user_id) %}
+        <div class="list-group-item">
+          <div class="row align-items-center g-2">
+            <div class="col-auto">{{ avatar(person) }}</div>
+            <div class="col">
+              <a class="fw-medium" href="{{ url_for('main.profile', username=person.username) if person else '#' }}">{{ person.username if person else 'ghost' }}</a>
+              <div class="small text-secondary">{{ person.full_name if person and person.full_name }}</div>
+            </div>
+            {% if m.user_id == repo.owner_id %}
+            <div class="col-auto"><span class="badge bg-purple-lt">{{ icon('shield-lock') }} owner · admin</span></div>
+            {% else %}
+            <div class="col-auto">
+              <form method="post" class="d-flex gap-2" action="{{ url_for('settings.collaborator_update', owner=repo.owner_username, name=repo.name, user_id=m.user_id) }}">
+                {{ csrf() }}
+                <select class="form-select form-select-sm" name="role" data-rs-autosubmit>
+                  {% for r in ['read', 'write'] %}<option value="{{ r }}" {{ 'selected' if m.role == r }}>{{ r }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-sm btn-ghost-danger" name="action" value="remove" type="submit" title="Remove">{{ icon('x') }}</button>
+              </form>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <form class="card" method="post">
+      {{ csrf() }}
+      <div class="card-header"><h3 class="card-title">{{ icon('user-plus') }} Add a collaborator</h3></div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-7"><input class="form-control" name="username" placeholder="Username" required></div>
+          <div class="col-md-3">
+            <select class="form-select" name="role"><option value="read">read</option><option value="write">write</option></select>
+          </div>
+          <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Add</button></div>
+        </div>
+        <p class="form-hint mt-2 mb-0"><strong>read</strong> can view and open pull requests · <strong>write</strong> can also push branches, edit files and merge.</p>
+      </div>
+    </form>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

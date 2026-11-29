@@ -1,0 +1,35 @@
+{% from '_macros.html' import icon, csrf %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · RepoSync</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tabler/tabler.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body class="d-flex flex-column rs-auth">
+<div class="page page-center">
+  <div class="container container-tight py-4">
+    <div class="text-center mb-4">
+      <a href="{{ url_for('main.home') }}" class="rs-brand rs-brand-lg">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" width="48" height="48" alt="">
+        <span>Repo<strong>Sync</strong></span>
+      </a>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+    {% endwith %}
+    <div class="card card-md">
+      <div class="card-body">{% block card %}{% endblock %}</div>
+    </div>
+    <div class="text-center text-secondary mt-3">{% block below %}{% endblock %}</div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='vendor/tabler/tabler.min.js') }}"></script>
+</body>
+</html>

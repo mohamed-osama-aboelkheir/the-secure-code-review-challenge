@@ -1,0 +1,25 @@
+{% extends 'auth/_layout.html' %}
+{% block title %}Create account{% endblock %}
+{% block card %}
+<h2 class="h2 text-center mb-4">Create your account</h2>
+<form method="post" action="{{ url_for('auth.register') }}" autocomplete="off">
+  {{ csrf() }}
+  <div class="mb-3">
+    <label class="form-label" for="username">Username</label>
+    <input class="form-control" id="username" name="username" value="{{ username or '' }}" minlength="3" maxlength="32" required autofocus>
+    <small class="form-hint">Letters, digits and single hyphens. This is your public handle.</small>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="password">Password</label>
+    <input class="form-control" id="password" type="password" name="password" minlength="8" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="confirm">Confirm password</label>
+    <input class="form-control" id="confirm" type="password" name="confirm" minlength="8" required>
+  </div>
+  <div class="form-footer">
+    <button type="submit" class="btn btn-primary w-100">Create account</button>
+  </div>
+</form>
+{% endblock %}
+{% block below %}Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>{% endblock %}

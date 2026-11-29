@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}{{ path }} · {{ repo.owner_username }}/{{ repo.name }}{% endblock %}
+{% block header %}{% set tab = 'code' %}{% include 'repo/_header.html' %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  {% with target = 'tree', path = '' %}{% include 'repo/_branch_picker.html' %}{% endwith %}
+  {% set last_is_file = true %}
+  {% include 'repo/_crumbs.html' %}
+</div>
+<div class="card mb-3"><div class="card-body py-2">{% include 'repo/_commit_line.html' %}</div></div>
+
+<div class="card">
+  <div class="card-header d-flex flex-wrap gap-2 align-items-center">
+    <span class="text-secondary small">
+      {% if view.lines %}{{ view.lines }} line{{ 's' if view.lines != 1 }} · {% endif %}{{ view.size|filesize }} · {{ view.language }}
+    </span>
+    <div class="ms-auto btn-list">
+      {% if view.markdown is not none %}
+      <a class="btn btn-sm" href="?plain=1">{{ icon('code') }} Source</a>
+      {% elif filename.lower().endswith(('.md', '.markdown')) %}
+      <a class="btn btn-sm" href="?">{{ icon('eye') }} Preview</a>
+      {% endif %}
+      <a class="btn btn-sm" href="{{ url_for('repo.raw', owner=repo.owner_username, name=repo.name, rest=ref ~ '/' ~ path) }}">{{ icon('download') }} Raw</a>
+      <a class="btn btn-sm" href="{{ url_for('repo.commits', owner=repo.owner_username, name=repo.name, rest=ref ~ '/' ~ path) }}">{{ icon('history') }} History</a>
+      {% if is_branch and can_write_repo(repo) and not view.binary %}
+      <a class="btn btn-sm btn-primary" href="{{ url_for('repo.edit_file', owner=repo.owner_username, name=repo.name, rest=ref ~ '/' ~ path) }}">{{ icon('pencil') }} Edit</a>
+      <button class="btn btn-sm btn-ghost-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-file">{{ icon('trash') }}</button>
+      {% endif %}
+    </div>
+  </div>
+  {% if view.binary %}
+  <div class="card-body text-center text-secondary py-5">{{ icon('file') }} Binary file not shown. <a href="{{ url_for('repo.raw', owner=repo.owner_username, name=repo.name, rest=ref ~ '/' ~ path) }}">Download it</a>.</div>
+  {% elif view.too_large %}
+  <div class="card-body text-center text-secondary py-5">This file is too large to display. <a href="{{ url_for('repo.raw', owner=repo.owner_username, name=repo.name, rest=ref ~ '/' ~ path) }}">View raw</a>.</div>
+  {% elif view.markdown is not none %}
+  <div class="card-body markdown rs-markdown">{{ view.markdown|markdown }}</div>
+  {% else %}
+  <div class="rs-code">{{ view.html }}</div>
+  {% endif %}
+</div>
+
+{% if is_branch and can_write_repo(repo) %}
+<div class="modal modal-blur fade" id="delete-file" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <form method="post" action="{{ url_for('repo.delete_file', owner=repo.owner_username, name=repo.name, rest=ref ~ '/' ~ path) }}">
+      {{ csrf() }}
+      <div class="modal-header"><h5 class="modal-title">Delete {{ filename }}?</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <label class="form-label" for="del-msg">Commit message</label>
+        <input class="form-control" id="del-msg" name="message" value="Delete {{ path }}">
+        <input type="hidden" name="commit_choice" value="direct">
+        <p class="text-secondary small mt-2 mb-0">This commits the deletion straight to <code>{{ ref }}</code>.</p>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" type="submit">{{ icon('trash') }} Delete file</button></div>
+    </form>
+  </div></div>
+</div>
+{% endif %}
+{% endblock %}

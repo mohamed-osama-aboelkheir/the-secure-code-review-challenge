@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import pull_icon, empty %}
+{% block title %}Your pull requests{% endblock %}
+{% block header %}
+<div class="page-header d-print-none"><div class="container-xl">
+  <div class="page-pretitle">Pull requests</div>
+  <h2 class="page-title">Open pull requests you created</h2>
+</div></div>
+{% endblock %}
+{% block content %}
+<div class="card">
+{% if pulls %}
+  <div class="list-group list-group-flush">
+  {% for pull in pulls %}{% set repo = repo_by_id[pull.repo_id] %}
+    <a class="list-group-item list-group-item-action" href="{{ url_for('pulls.show', owner=repo.owner_username, name=repo.name, number=pull.number) }}">
+      <div class="d-flex gap-2">{{ pull_icon(pull) }}
+        <div><div class="fw-medium">{{ pull.title }}</div>
+        <div class="small text-secondary">{{ repo.owner_username }}/{{ repo.name }} #{{ pull.number }} · {{ pull.head }} → {{ pull.base }} · opened {{ pull.created_at|ago }}</div></div>
+      </div>
+    </a>
+  {% endfor %}
+  </div>
+{% else %}
+  <div class="card-body">{{ empty('No open pull requests', 'Pull requests you open will show up here.', 'git-pull-request') }}</div>
+{% endif %}
+</div>
+{% endblock %}

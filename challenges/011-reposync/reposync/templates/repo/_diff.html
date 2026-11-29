@@ -1,0 +1,35 @@
+{# expects: files #}
+{% set adds = files|sum(attribute='additions') %}{% set dels = files|sum(attribute='deletions') %}
+<div class="d-flex align-items-center gap-3 mb-3 small text-secondary">
+  <span>Showing <strong>{{ files|length }}</strong> changed file{{ 's' if files|length != 1 }}</span>
+  <span class="text-green">+{{ adds }}</span><span class="text-red">−{{ dels }}</span>
+</div>
+{% for f in files %}
+<div class="card mb-3 rs-diff-file">
+  <div class="card-header py-2">
+    <div class="d-flex align-items-center gap-2 w-100 text-truncate">
+      {% set badge = {'added': 'green', 'deleted': 'red', 'renamed': 'azure'}.get(f.status, 'secondary') %}
+      <span class="badge bg-{{ badge }}-lt">{{ f.status }}</span>
+      <span class="font-monospace text-truncate">{% if f.status == 'renamed' %}{{ f.old_path }} → {% endif %}{{ f.path }}</span>
+      <span class="ms-auto small text-nowrap"><span class="text-green">+{{ f.additions }}</span> <span class="text-red">−{{ f.deletions }}</span></span>
+    </div>
+  </div>
+  {% if f.binary %}
+  <div class="card-body text-secondary small">Binary file changed.</div>
+  {% elif not f.hunks %}
+  <div class="card-body text-secondary small">No content changes.</div>
+  {% else %}
+  <div class="table-responsive">
+  <table class="rs-diff">
+    {% for h in f.hunks %}
+    <tr class="rs-hunk"><td colspan="3">{{ h.header }}</td></tr>
+    {% for l in h.lines %}
+    <tr class="rs-{{ l.type }}"><td class="rs-ln">{{ l.old if l.old is not none }}</td><td class="rs-ln">{{ l.new if l.new is not none }}</td><td class="rs-src"><span class="rs-sign">{{ {'add': '+', 'del': '−'}.get(l.type, ' ') }}</span>{{ l.text }}</td></tr>
+    {% endfor %}
+    {% endfor %}
+  </table>
+  </div>
+  {% if f.truncated %}<div class="card-footer small text-secondary">Diff truncated.</div>{% endif %}
+  {% endif %}
+</div>
+{% endfor %}

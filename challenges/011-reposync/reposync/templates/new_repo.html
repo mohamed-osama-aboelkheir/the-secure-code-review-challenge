@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}New repository{% endblock %}
+{% block header %}
+<div class="page-header d-print-none"><div class="container-xl">
+  <div class="page-pretitle">Create</div>
+  <h2 class="page-title">A new repository</h2>
+</div></div>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<form class="card" method="post">
+  {{ csrf() }}
+  <div class="card-body">
+    <div class="mb-3">
+      <label class="form-label required" for="name">Repository name</label>
+      <div class="input-group">
+        <span class="input-group-text">{{ current_user.username }} /</span>
+        <input class="form-control" id="name" name="name" value="{{ form.get('name', '') }}" maxlength="64" required autofocus>
+      </div>
+      <small class="form-hint">Short and memorable: letters, digits, “.”, “-” and “_”.</small>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="description">Description <span class="form-label-description">optional</span></label>
+      <input class="form-control" id="description" name="description" value="{{ form.get('description', '') }}" maxlength="280">
+    </div>
+    <div class="form-label">Visibility</div>
+    {% set vis = form.get('visibility', 'private') %}
+    <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column flex-md-row gap-2">
+      <label class="form-selectgroup-item flex-fill">
+        <input type="radio" name="visibility" value="public" class="form-selectgroup-input" {{ 'checked' if vis == 'public' }}>
+        <div class="form-selectgroup-label d-flex align-items-center p-3">
+          <div class="me-3"><span class="form-selectgroup-check"></span></div>
+          <div class="text-start"><div class="fw-bold">{{ icon('world') }} Public</div><div class="text-secondary small">Anyone can see this repository and open pull requests.</div></div>
+        </div>
+      </label>
+      <label class="form-selectgroup-item flex-fill">
+        <input type="radio" name="visibility" value="private" class="form-selectgroup-input" {{ 'checked' if vis == 'private' }}>
+        <div class="form-selectgroup-label d-flex align-items-center p-3">
+          <div class="me-3"><span class="form-selectgroup-check"></span></div>
+          <div class="text-start"><div class="fw-bold">{{ icon('lock') }} Private</div><div class="text-secondary small">Only you and the collaborators you add.</div></div>
+        </div>
+      </label>
+    </div>
+    <p class="text-secondary small mt-3 mb-0">{{ icon('info-circle') }} The repository starts with a <code>README.md</code> on the <code>main</code> branch.</p>
+  </div>
+  <div class="card-footer text-end">
+    <button class="btn btn-primary" type="submit">Create repository</button>
+  </div>
+</form>
+</div></div>
+{% endblock %}

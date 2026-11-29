@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ repo.owner_username }}/{{ repo.name }}{% if path %}/{{ path }}{% endif %}{% endblock %}
+{% block header %}{% set tab = 'code' %}{% include 'repo/_header.html' %}{% endblock %}
+{% block content %}
+{% set target = 'tree' %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  {% include 'repo/_branch_picker.html' %}
+  <a class="btn btn-ghost-secondary" href="{{ url_for('repo.branches', owner=repo.owner_username, name=repo.name) }}">{{ icon('git-branch') }} {{ branches|length }} branch{{ 'es' if branches|length != 1 }}</a>
+  {% if path %}{% include 'repo/_crumbs.html' %}{% endif %}
+  <div class="ms-auto d-flex gap-2">
+    {% if can_write_repo(repo) and ref in branches %}
+    <a class="btn" href="{{ url_for('repo.new_file', owner=repo.owner_username, name=repo.name, rest=ref ~ ('/' ~ path if path else '')) }}">{{ icon('file-plus') }} Add file</a>
+    {% endif %}
+    <a class="btn btn-primary" href="{{ url_for('pulls.compare', owner=repo.owner_username, name=repo.name, base=repo.default_branch, head=ref if ref != repo.default_branch else '') }}">{{ icon('git-pull-request') }} New pull request</a>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header rs-latest">
+    {% include 'repo/_commit_line.html' %}
+    <a class="btn btn-sm btn-ghost-secondary ms-3 text-nowrap" href="{{ url_for('repo.commits', owner=repo.owner_username, name=repo.name, rest=ref ~ ('/' ~ path if path else '')) }}">{{ icon('history') }} {{ commit_count }} commit{{ 's' if commit_count != 1 }}</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table table-hover rs-tree">
+      <tbody>
+      {% if path %}
+        <tr><td colspan="3"><a href="{{ url_for('repo.tree', owner=repo.owner_username, name=repo.name, rest=ref ~ ('/' ~ crumbs[-2].path if crumbs|length > 1 else '')) }}" class="text-secondary">{{ icon('folder') }} ..</a></td></tr>
+      {% endif %}
+      {% for e in entries %}
+        <tr>
+          <td class="rs-tree-name">
+            {% if e.type == 'tree' %}
+            <a href="{{ url_for('repo.tree', owner=repo.owner_username, name=repo.name, rest=ref ~ '/' ~ e.path) }}">{{ icon('folder', 'text-blue') }} {{ e.name }}</a>
+            {% elif e.type == 'blob' %}
+            <a href="{{ url_for('repo.blob', owner=repo.owner_username, name=repo.name, rest=ref ~ '/' ~ e.path) }}">{{ icon('file', 'text-secondary') }} {{ e.name }}</a>
+            {% else %}
+            <span class="text-secondary">{{ icon('git-commit') }} {{ e.name }}</span>
+            {% endif %}
+          </td>
+          <td class="text-secondary text-truncate d-none d-md-table-cell rs-tree-msg">
+            {% if e.commit %}<a class="text-secondary" href="{{ url_for('repo.commit', owner=repo.owner_username, name=repo.name, sha=e.commit.sha) }}">{{ e.commit.subject }}</a>{% endif %}
+          </td>
+          <td class="text-secondary text-end text-nowrap small">{{ e.commit.date|ago if e.commit }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="text-secondary">This directory is empty.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if readme %}
+<div class="card">
+  <div class="card-header"><h3 class="card-title">{{ icon('book') }} {{ readme.name }}</h3></div>
+  <div class="card-body markdown rs-markdown">
+    {% if readme.markdown %}{{ readme.text|markdown }}{% else %}<pre>{{ readme.text }}</pre>{% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
